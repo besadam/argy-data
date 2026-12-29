@@ -1,0 +1,38 @@
+name: Live prices
+
+on:
+  schedule:
+    - cron: "7,22,37,52 14-20 * * 1-5"   # 11:07 to 17:52 Buenos Aires
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: push-data
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Fetch
+        env:
+          MERVAL_SYMBOL: ${{ vars.MERVAL_SYMBOL || 'M' }}
+        run: python scripts/fetch_live.py
+      - name: Commit
+        run: |
+          git config user.name "argy-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          mkdir -p data/live
+          git add data/live
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Live prices $(TZ=America/Argentina/Buenos_Aires date '+%F %H:%M')"
+          git pull --rebase
+          git push

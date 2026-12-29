@@ -1,0 +1,45 @@
+name: Daily marks
+
+on:
+  schedule:
+    - cron: "50 21 * * 1-5"   # 18:50 Buenos Aires, after the BYMA close
+    - cron: "50 0 * * 2-6"    # 21:50 Buenos Aires, catches a late CCL print
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Date to mark (YYYY-MM-DD), default today in Buenos Aires"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: push-data
+  cancel-in-progress: false
+
+jobs:
+  mark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Fetch the mark
+        env:
+          MERVAL_SYMBOL: ${{ vars.MERVAL_SYMBOL || 'M' }}
+        run: |
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            python scripts/fetch_marks.py --date "${{ github.event.inputs.date }}"
+          else
+            python scripts/fetch_marks.py
+          fi
+      - name: Commit
+        run: |
+          git config user.name "argy-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/marks
+          if git diff --cached --quiet; then echo "No new mark"; exit 0; fi
+          git commit -m "Mark $(TZ=America/Argentina/Buenos_Aires date +%F)"
+          git push

@@ -1,0 +1,71 @@
+ticker,name,sector
+YPFD,"YPF",Energy
+GGAL,"Grupo Financiero Galicia",Financials
+TECO2,"Telecom Argentina",Communication Services
+BMA,"Banco Macro",Financials
+PAMP,"Pampa Energía",Utilities
+TGSU2,"Transportadora de Gas del Sur",Energy
+BBAR,"BBVA Argentina",Financials
+TXAR,"Ternium Argentina",Materials
+CEPU,"Central Puerto",Utilities
+ALUA,"Aluar Aluminio Argentino",Materials
+IRSA,"IRSA",Real Estate
+BYMA,"Bolsas y Mercados Argentinos",Financials
+CELU,"Celulosa Argentina",Materials
+LOMA,"Loma Negra",Materials
+CVH,"Cablevisión Holding",Communication Services
+EDN,"Edenor",Utilities
+TGNO4,"Transportadora de Gas del Norte",Energy
+CRES,"Cresud",Consumer Staples
+TRAN,"Transener",Utilities
+REGE,"García Reguera",Consumer Discretionary
+METR,"MetroGAS",Utilities
+BPAT,"Banco Patagonia",Financials
+MOLA,"Molinos Agro",Consumer Staples
+SUPV,"Grupo Supervielle",Financials
+SAMI,"San Miguel",Consumer Staples
+ECOG,"Ecogas Inversiones",Utilities
+RAGH,"RAGHSA",Real Estate
+CTIO,"Consultatio",Real Estate
+A3,"A3 Mercados",Financials
+VALO,"Grupo Financiero Valores",Financials
+PATA,"Importadora y Exportadora de la Patagonia",Consumer Staples
+CAPX,"Capex",Energy
+CGPA2,"Camuzzi Gas Pampeana",Utilities
+GBAN,"Naturgy BAN",Utilities
+MOLI,"Molinos Río de la Plata",Consumer Staples
+HARG,"Holcim Argentina",Materials
+BHIP,"Banco Hipotecario",Financials
+GCLA,"Grupo Clarín",Communication Services
+CECO2,"Central Costanera",Utilities
+LEDE,"Ledesma",Consumer Staples
+DGCU2,"Distribuidora de Gas Cuyana",Utilities
+MIRG,"Mirgor",Consumer Discretionary
+COME,"Sociedad Comercial del Plata",Industrials
+AUSO,"Autopistas del Sol",Industrials
+HAVA,"Havanna Holding",Consumer Discretionary
+BOLT,"Boldt",Consumer Discretionary
+INAG,"Insumos Agroquímicos",Materials
+GAMI,"B-Gaming",Consumer Discretionary
+OEST,"Grupo Concesionario del Oeste",Industrials
+RICH,"Laboratorios Richmond",Health Care
+GRIM,"Grimoldi",Consumer Discretionary
+EDSH,"EDESA Holding",Utilities
+FERR,"Ferrum",Industrials
+CADO,"Carlos Casado",Consumer Staples
+RIGO,"Rigolleau",Materials
+SEMI,"Molinos Juan Semino",Consumer Staples
+MORI,"Morixe Hermanos",Consumer Staples
+AGRO,"Agrometal",Industrials
+INTR,"Compañía Introductora de Bs. As.",Consumer Staples
+FIPL,"Fiplasto",Materials
+CARC,"Carboclor",Materials
+GARO,"Garovaglio y Zorraquín",Industrials
+GCDI,"GCDI",Industrials
+LONG,"Longvie",Consumer Discretionary
+DOME,"Domec",Consumer Discretionary
+ROSE,"Instituto Rosenbusch",Health Care
+POLL,"Polledo",Industrials
+HSAT,"Holdsat",Communication Services
+IEB,"IEB Construcciones",Industrials
+INVJ,"Inversora Juramento",Consumer Staples
