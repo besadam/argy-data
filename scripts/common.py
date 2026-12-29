@@ -126,9 +126,9 @@ def index_live(symbol):
     global _bundle
     url = BYMA_BASE + "/index-price"
     body = {"Content-Type": "application/json"}
-    for _ in range(3):
+    for _ in range(5):
         try:
-            r = requests.post(url, json=body, headers=UA, timeout=60, verify=_bundle or certifi.where())
+            r = requests.post(url, json=body, headers=UA, timeout=25, verify=_bundle or certifi.where())
             r.raise_for_status()
             j = r.json()
             break
@@ -136,6 +136,9 @@ def index_live(symbol):
             if _bundle is not None:
                 raise
             _bundle = _bundle_with_intermediate(url.split("/")[2])
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as e:
+            print("index board retry:", type(e).__name__)
+            time.sleep(5)
     else:
         return None
     rows = j.get("data", j) if isinstance(j, dict) else j

@@ -151,7 +151,7 @@ def main():
                 chg[t] = float(r["pct_change"])
         else:
             pd[t] = d1[t][0] if d1[t] else None
-    note = []
+    note, pq = [], prev.get("quotes") or {}
     # The board also has no date, so use it only once shares have clearly moved today (checked above)
     # and only if its previous close matches the last close in the history.
     past = {d: v for d, v in idx.items() if d < today}
@@ -159,6 +159,9 @@ def main():
     if board and today not in idx and ref and board[1] and abs(board[1] / ref - 1) < 0.002:
         px["MERVAL"] = board[0]
         chg["MERVAL"] = round((board[0] / board[1] - 1) * 100, 2)
+    elif today not in idx and pq.get("date") == today and "MERVAL" in pq.get("chg", {}):
+        px["MERVAL"], chg["MERVAL"] = pq["px"]["MERVAL"], pq["chg"]["MERVAL"]
+        note.append("index level is from an earlier update today")
     elif idx:
         last = max(idx)
         px["MERVAL"] = idx[last]
