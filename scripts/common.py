@@ -100,14 +100,53 @@ def merval_series(symbol, days=40):
         for ts, close in zip(j.get("t") or [], j.get("c") or []):
             if close:
                 out[datetime.fromtimestamp(int(ts), ART).strftime("%Y-%m-%d")] = float(close)
-        return out
+        return rebase_index(out)
     rows = j.get("data", j) if isinstance(j, dict) else j
     for r in rows or []:  # list of records, whatever the field names
         d = r.get("date") or r.get("fecha") or r.get("tradeDate")
         c = r.get("close") or r.get("c") or r.get("cierre") or r.get("closingPrice")
         if d and c:
             out[str(d)[:10]] = float(c)
-    return out
+    return rebase_index(out)
+
+
+# MSCI took over the index on 19 Oct 2026 and its level was rebased. BYMA's history keeps the old
+# scale before that. The factor is old level / rebased level, equal on two dates against Rava's
+# rebased series (2025-12-30 and 2026-09-28).
+INDEX_REBASE = 28.48945
+
+
+def rebase_index(s):
+    """Put every index close on today's scale."""
+    return {d: (v / INDEX_REBASE if v > 1_000_000 else v) for d, v in s.items()}
+
+
+def index_live(symbol):
+    """(level, previous close) from BYMA's index board, or None."""
+    global _bundle
+    url = BYMA_BASE + "/index-price"
+    body = {"Content-Type": "application/json"}
+    for _ in range(3):
+        try:
+            r = requests.post(url, json=body, headers=UA, timeout=60, verify=_bundle or certifi.where())
+            r.raise_for_status()
+            j = r.json()
+            break
+        except requests.exceptions.SSLError:
+            if _bundle is not None:
+                raise
+            _bundle = _bundle_with_intermediate(url.split("/")[2])
+    else:
+        return None
+    rows = j.get("data", j) if isinstance(j, dict) else j
+    for x in rows or []:
+        if x.get("symbol") == symbol:
+            print("index board row:", {k: x[k] for k in sorted(x) if x[k] not in (None, "")})
+            lv = x.get("price") or x.get("trade")
+            if lv:
+                return float(lv), float(x.get("previousClosingPrice") or 0) or None
+    print("index board symbols:", [(x.get("symbol"), x.get("description")) for x in rows or []][:20])
+    return None
 
 
 def write_json(path, obj):

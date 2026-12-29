@@ -10,7 +10,7 @@ import sys
 import time
 from datetime import date, datetime, timedelta, timezone
 
-from common import DATA, DATA912_HIST, DATA912_LIVE, ccl_series, get_json, merval_series, today_art, universe, write_json
+from common import DATA, DATA912_HIST, DATA912_LIVE, ccl_series, get_json, index_live, merval_series, today_art, universe, write_json
 
 CCL_LIVE = "https://dolarapi.com/v1/dolares/contadoconliqui"
 PATH = os.path.join(DATA, "live", "latest.json")
@@ -75,7 +75,11 @@ def build_refs(today, ccl, tickers, old):
         print("WARNING: index history failed:", e)
     for t in tickers:
         try:
-            s = {r["date"]: float(r["c"]) for r in get_json(DATA912_HIST.format(ticker=t))
+            raw = get_json(DATA912_HIST.format(ticker=t))
+            if not isinstance(raw, list):
+                print(f"WARNING: no history for {t} at the source")
+                continue
+            s = {r["date"]: float(r["c"]) for r in raw
                  if r.get("date", "") >= start and r.get("c")}
             s, notes = split_adjust(s)
             rows[t] = refs_for(s, today)
@@ -116,6 +120,12 @@ def main():
     except Exception as e:
         print("WARNING: index failed:", e)
 
+    try:
+        board = index_live(os.environ.get("MERVAL_SYMBOL", "M"))
+    except Exception as e:
+        board = None
+        print("WARNING: index board failed:", e)
+
     refs = prev.get("refs") or {}
     if refs.get("asof") != today or "MERVAL" not in refs.get("rows", {}):
         refs = build_refs(today, ccl_series(), tickers, refs)
@@ -139,10 +149,17 @@ def main():
         if float(r.get("v") or 0) > 0:
             if r.get("pct_change") is not None:
                 chg[t] = float(r["pct_change"])
-        elif d1[t]:
-            pd[t] = d1[t][0]
+        else:
+            pd[t] = d1[t][0] if d1[t] else None
     note = []
-    if idx:
+    # The board also has no date, so use it only once shares have clearly moved today (checked above)
+    # and only if its previous close matches the last close in the history.
+    past = {d: v for d, v in idx.items() if d < today}
+    ref = past[max(past)] if past else None
+    if board and today not in idx and ref and board[1] and abs(board[1] / ref - 1) < 0.002:
+        px["MERVAL"] = board[0]
+        chg["MERVAL"] = round((board[0] / board[1] - 1) * 100, 2)
+    elif idx:
         last = max(idx)
         px["MERVAL"] = idx[last]
         if last != today:
