@@ -30,6 +30,8 @@ jobs:
       - name: Fetch the mark
         env:
           MERVAL_SYMBOL: ${{ vars.MERVAL_SYMBOL || 'M' }}
+          IOL_USER: ${{ secrets.IOL_USER }}
+          IOL_PASS: ${{ secrets.IOL_PASS }}
         run: |
           if [ -n "${{ github.event.inputs.date }}" ]; then
             python scripts/fetch_marks.py --date "${{ github.event.inputs.date }}"

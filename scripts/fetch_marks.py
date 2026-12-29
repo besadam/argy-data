@@ -9,6 +9,7 @@ import os
 import sys
 from datetime import datetime, timezone
 
+import iol
 from common import DATA, DATA912_LIVE, ccl_series, get_json, merval_series, today_art, universe, write_json
 
 
@@ -55,10 +56,16 @@ def main():
         warnings.append(f"No Merval close for this date from symbol '{symbol}'.")
 
     tickers = {u["ticker"] for u in universe()}
+    px = {}
+    if iol.enabled():
+        try:
+            px = {r["symbol"]: round(r["c"], 4) for r in iol.live_rows(sorted(tickers))}
+        except Exception as e:
+            warnings.append(f"IOL prices failed: {e}")
     try:
-        px = parse_live(get_json(DATA912_LIVE), tickers)
+        for k, v in parse_live(get_json(DATA912_LIVE), tickers).items():
+            px.setdefault(k, v)
     except Exception as e:
-        px = {}
         warnings.append(f"Price source failed: {e}")
     missing = sorted(tickers - set(px))
     if len(px) < 20:

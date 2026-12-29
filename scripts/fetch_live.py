@@ -77,11 +77,17 @@ def build_refs(today, ccl, tickers, old):
     for t in tickers:
         try:
             raw = get_json(DATA912_HIST.format(ticker=t))
-            if not isinstance(raw, list):
+            if isinstance(raw, list):
+                s = {r["date"]: float(r["c"]) for r in raw
+                     if r.get("date", "") >= start and r.get("c")}
+            elif iol.enabled():
+                s = iol.history(t, start, today)
+                print(f"History for {t} from IOL: {len(s)} days")
+                if not s:
+                    continue
+            else:
                 print(f"WARNING: no history for {t} at the source")
                 continue
-            s = {r["date"]: float(r["c"]) for r in raw
-                 if r.get("date", "") >= start and r.get("c")}
             s, notes = split_adjust(s)
             rows[t] = refs_for(s, today)
             if notes:
@@ -147,6 +153,20 @@ def main():
     refs = prev.get("refs") or {}
     if refs.get("asof") != today or "MERVAL" not in refs.get("rows", {}):
         refs = build_refs(today, ccl_series(), tickers, refs)
+    else:
+        # a name added during the day, or one that failed this morning: fill only what is missing
+        lack = [t for t in tickers if t not in refs.get("rows", {}) and t in live]
+        if lack and iol.enabled():
+            start = (date.fromisoformat(today) - timedelta(days=400)).isoformat()
+            for t in lack[:10]:
+                try:
+                    s, _ = split_adjust(iol.history(t, start, today))
+                    r = refs_for(s, today) if s else None
+                    if r:
+                        refs["rows"][t] = r
+                        print(f"Added reference prices for {t} from IOL")
+                except Exception as e:
+                    print(f"WARNING: IOL history for {t}: {e}")
 
     # The price feed carries no date. Trust it as today's only if the index printed today,
     # or if most prices differ from the last reference close (a holiday repeats them all).

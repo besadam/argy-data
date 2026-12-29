@@ -21,7 +21,12 @@ def enabled():
     return bool(os.environ.get("IOL_USER") and os.environ.get("IOL_PASS"))
 
 
+_TOK = {}
+
+
 def _token():
+    if _TOK.get("t") and time.time() - _TOK["at"] < 600:
+        return _TOK["t"]
     r = requests.post(f"{API}/auth/token", timeout=30, json={
         "grant_type": "password", "username": os.environ["IOL_USER"], "password": os.environ["IOL_PASS"]})
     if r.status_code != 200:
@@ -29,6 +34,7 @@ def _token():
     tok = (r.json().get("data") or {}).get("access_token")
     if not tok:
         raise IolError("login returned no token")
+    _TOK.update(t=tok, at=time.time())
     return tok
 
 
@@ -71,5 +77,28 @@ def live_rows(tickers):
                 s, last = ins.get("symbol"), q.get("last")
                 if s in want and s not in out and isinstance(last, (int, float)) and last > 0 and (ins.get("currency") in (None, "ARS", "peso_Argentino")):
                     out[s] = {"symbol": s, "c": float(last), "v": float(q.get("volume") or 0), "pct_change": q.get("change_percent")}
+    # Names outside the share panels (ETFs such as MERV): one quote call each, a few at most.
+    for s in sorted(want - set(out))[:8]:
+        try:
+            d = _get(f"/broker/market-data/{s}/quote", tok, market="BCBA", term=TERM).get("data") or {}
+            calls += 1
+            last = (d.get("prices") or {}).get("current")
+            if isinstance(last, (int, float)) and last > 0:
+                out[s] = {"symbol": s, "c": float(last), "v": float((d.get("volume") or {}).get("shares") or 0),
+                          "pct_change": (d.get("change") or {}).get("percent")}
+        except IolError as e:
+            print(f"WARNING: IOL quote {s}: {e}")
     print(f"IOL: {len(out)} of {len(want)} prices in {calls} calls")
     return list(out.values())
+
+
+def history(symbol, start, end):
+    """{date: close} of daily bars between two ISO dates, for names the free history lacks."""
+    d = _get(f"/broker/market-data/{symbol}/bars", _token(), market="BCBA",
+             **{"from": f"{start} 00:00:00", "to": f"{end} 23:59:59"}).get("data") or {}
+    out = {}
+    for b in d.get("bars") or []:
+        day, c = str(b.get("datetime") or "")[:10], b.get("close")
+        if len(day) == 10 and isinstance(c, (int, float)) and c > 0:
+            out[day] = float(c)
+    return out
