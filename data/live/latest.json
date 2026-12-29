@@ -1,6 +1,6 @@
 {
  "quotes": {
-  "at": "2026-12-29T00:49:27Z",
+  "at": "2026-12-29T00:51:42Z",
   "chg": {
    "A3": -3.57,
    "AGRO": -3.5,
@@ -46,6 +46,7 @@
    "LEDE": -0.89,
    "LOMA": -0.87,
    "LONG": 0.91,
+   "MERVAL": -2.06,
    "METR": -3.49,
    "MIRG": 0.59,
    "MOLA": 6.53,
@@ -69,11 +70,10 @@
   },
   "date": "2026-12-28",
   "fx": 1743.5,
-  "note": "Index still at the 2026-12-24 close; 6 shares have not traded today.",
+  "note": "6 shares have not traded today.",
   "pd": {
    "GARO": "2026-12-22",
    "INAG": null,
-   "MERVAL": "2026-12-24",
    "POLL": "2026-12-22",
    "RAGH": null,
    "REGE": null,
@@ -126,7 +126,7 @@
    "LEDE": 668.0,
    "LOMA": 3385.0,
    "LONG": 16.5,
-   "MERVAL": 95298.62,
+   "MERVAL": 93338.18,
    "METR": 2267.0,
    "MIRG": 1695.0,
    "MOLA": 22400.0,
