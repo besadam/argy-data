@@ -14,7 +14,7 @@ Public market data only: no positions, trades or account details belong in this 
 - Closes: data912.com `/live/arg_stocks`, field `c` (BYMA peso lines).
 - Volume history: data912.com `/historical/stocks/{ticker}` (`c` x `v`).
 - CCL: ArgentinaDatos `/v1/cotizaciones/dolares/contadoconliqui`, `venta`.
-- MSCI Merval: BYMA free API `/chart/index-historical-series/history`, symbol `M`. Change it with the repository variable `MERVAL_SYMBOL` if BYMA lists the MSCI index under another code.
+- MSCI Merval: BYMA free API. History from `/chart/index-historical-series/history`, symbol `M`, with closes before 19 Oct 2026 divided by 28.48945 to match the rebased index; the level during the day from `/index-price`, symbol `MMSCI`.
 
 A mark is written only for a trading day (the index or the CCL has a print for that date), so holidays don't create marks. Each file lists missing tickers and warnings.
 

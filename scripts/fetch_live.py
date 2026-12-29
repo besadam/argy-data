@@ -121,7 +121,7 @@ def main():
         print("WARNING: index failed:", e)
 
     try:
-        board = index_live(os.environ.get("MERVAL_SYMBOL", "M"))
+        board = index_live(os.environ.get("INDEX_BOARD_SYMBOL", "MMSCI"))
     except Exception as e:
         board = None
         print("WARNING: index board failed:", e)
