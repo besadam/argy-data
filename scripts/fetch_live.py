@@ -4,6 +4,7 @@ Writes data/live/latest.json = {"quotes": {...}, "refs": {...}}. Prices are neve
 a share without a price today is listed in quotes.pd with the date of the price shown.
 """
 import calendar
+import iol
 import json
 import os
 import sys
@@ -110,7 +111,24 @@ def main():
         with open(PATH, encoding="utf-8") as f:
             prev = json.load(f)
     tickers = [u["ticker"] for u in universe()]
-    live = {r["symbol"]: r for r in get_json(DATA912_LIVE) if r.get("symbol") in set(tickers) and r.get("c")}
+    live, src = {}, "data912"
+    if iol.enabled():
+        try:
+            live = {r["symbol"]: r for r in iol.live_rows(tickers)}
+            src = "IOL"
+        except Exception as e:  # any IOL problem: fall back to the free feed
+            print(f"WARNING: IOL feed failed ({e}); using data912")
+            live = {}
+    if len(live) < 20:
+        src = "data912"
+    # data912 fills whatever IOL did not return (or everything, without IOL)
+    try:
+        for r in get_json(DATA912_LIVE):
+            if r.get("symbol") in set(tickers) and r.get("c") and r["symbol"] not in live:
+                live[r["symbol"]] = r
+    except Exception as e:
+        print(f"WARNING: data912 live feed failed ({e})")
+    print(f"Price source: {src}")
     if len(live) < 20:
         print(f"ERROR: only {len(live)} prices received, nothing written.")
         return 1

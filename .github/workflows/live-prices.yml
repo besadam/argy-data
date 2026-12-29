@@ -25,6 +25,8 @@ jobs:
       - name: Fetch
         env:
           MERVAL_SYMBOL: ${{ vars.MERVAL_SYMBOL || 'M' }}
+          IOL_USER: ${{ secrets.IOL_USER }}
+          IOL_PASS: ${{ secrets.IOL_PASS }}
         run: python scripts/fetch_live.py
       - name: Commit
         run: |
